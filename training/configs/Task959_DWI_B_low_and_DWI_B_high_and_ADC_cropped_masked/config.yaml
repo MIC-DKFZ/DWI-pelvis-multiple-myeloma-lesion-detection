@@ -1,0 +1,255 @@
+exp:
+  tag: ''
+  id: ${module}_${plan}${exp.tag}
+augment_cfg:
+  name: more_modular
+  transforms: AugModular
+  transforms_kwargs: {}
+  selected_data_channels: null
+  selected_seg_channels: null
+  do_elastic: false
+  p_eldef: 0.2
+  elastic_deform_alpha:
+  - 0.0
+  - 900.0
+  elastic_deform_sigma:
+  - 9.0
+  - 13.0
+  do_scaling: true
+  p_scale: 0.2
+  scale_range:
+  - 0.7
+  - 1.4
+  independent_scale_factor_for_each_axis: false
+  do_rotation: true
+  p_rot: 0.2
+  rotation_x:
+  - -30
+  - 30
+  rotation_y:
+  - -30
+  - 30
+  rotation_z:
+  - -30
+  - 30
+  p_per_sample_gaussian_noise: 0.1
+  p_per_sample_gaussian_blur: 0.2
+  p_per_channel_gaussian_blur: 0.5
+  gaussian_blur_sigma:
+  - 0.5
+  - 1.0
+  gaussian_blur_sigma_per_channel: true
+  p_per_sample_brightness_mul: 0.15
+  brightness_mul_multiplier_range:
+  - 0.75
+  - 1.25
+  do_additive_brightness: false
+  additive_brightness_p_per_sample: 0.15
+  additive_brightness_p_per_channel: 0.5
+  additive_brightness_mu: 0.0
+  additive_brightness_sigma: 0.1
+  additive_brightness_per_channel: true
+  p_per_sample_contrast: 0.15
+  contrast_range:
+  - 0.75
+  - 1.25
+  do_sim_low_res: false
+  p_per_sample_sim_low_res: 0.0
+  p_per_channel_sim_low_res: 0.0
+  sim_low_res_zoom_range:
+  - 0.5
+  - 1
+  sim_low_res_per_channel: true
+  sim_low_res_order_downsample: 0
+  sim_low_res_order_upsample: 3
+  do_gamma: true
+  do_gamma_inverted: true
+  p_gamma: 0.3
+  p_gamma_inverted: 0.1
+  gamma_retain_stats: true
+  gamma_range:
+  - 0.7
+  - 1.5
+  do_mirror: true
+  mirror_axes:
+  - 0
+  - 1
+  - 2
+  order_data: 1
+  border_mode_data: constant
+  border_cval_data: 0
+  order_seg: 0
+  border_cval_seg: -1
+  border_mode_seg: constant
+  random_crop: false
+  random_crop_dist_to_border: null
+  2d_overwrites:
+    elastic_deform_alpha:
+    - 0.0
+    - 200.0
+    elastic_deform_sigma:
+    - 9.0
+    - 13.0
+    rotation_x:
+    - -180
+    - 180
+    rotation_y:
+    - 0
+    - 0
+    rotation_z:
+    - 0
+    - 0
+    dummy_2D: false
+    mirror_axes:
+    - 0
+    - 1
+io_cfg:
+  num_train_batches_per_epoch: ${trainer_cfg.num_train_batches_per_epoch}
+  num_val_batches_per_epoch: ${trainer_cfg.num_val_batches_per_epoch}
+  dataloader: DataLoader{}DOffsetObjectBalanced
+  oversample_foreground_percent: 0.5
+  dataloader_kwargs:
+    offset_magn: 0.7
+    max_size_pct: 0.7
+  multiprocessing: true
+trainer_cfg:
+  save_top_k: 1
+  sweep_key: mAP_IoU_0.10_0.50_0.05
+  monitor_key: val/box_${trainer_cfg.sweep_key}
+  monitor_mode: max
+  max_num_epochs: 50
+  num_train_batches_per_epoch: 2500
+  num_val_batches_per_epoch: 100
+  opt_class: SGDLWPoly
+  initial_lr: 0.01
+  weight_decay: 3.0e-05
+  sgd_momentum: 0.9
+  sgd_nesterov: true
+  warm_iterations: 4000
+  warm_lr: 1.0e-06
+  poly_gamma: 0.9
+  swa_epochs: 0
+accelerator_cfg:
+  gpus: 1
+  accelerator: gpu
+  precision: 16-mixed
+  do_compile: false
+  compile:
+    mode: default
+    backend: inductor
+    fullgraph: false
+  deterministic: false
+  benchmark: false
+  terminate_on_nan: false
+model_cfg:
+  detector:
+    min_detection_per_img: 100
+  backbone_kwargs: {}
+  neck_kwargs:
+    min_out_channels: 8
+    upsampling_mode: transpose
+    num_lateral: 1
+    norm_lateral: false
+    activation_lateral: false
+    num_out: 1
+    norm_out: false
+    activation_out: false
+  head_kwargs: {}
+  head_sampler_kwargs:
+    batch_size_per_image: 32
+    positive_fraction: 0.33
+    pool_size: 20
+    min_neg: 1
+  head_classifier_kwargs:
+    num_convs: 1
+    norm_channels_per_group: 16
+    norm_affine: true
+    reduction: mean
+    loss_weight: 1.0
+  head_regressor_kwargs:
+    num_convs: 1
+    norm_channels_per_group: 16
+    norm_affine: true
+    reduction: sum
+    loss_weight: 1.0
+    learn_scale: true
+  segmenter_kwargs:
+    dice_kwargs:
+      batch_dice: true
+      smooth_nom: 0.0
+  matcher_kwargs:
+    num_candidates: 4
+    center_in_gt: false
+  rpn_nms_thresh: 0.6
+  roi_channel_multiplier: 3
+  roi_mask_channel_multiplier: 2
+  roi_pooling:
+    roi_box_size:
+    - 5
+    - 5
+    - 5
+    roi_box_feature_kwargs:
+      aligned: false
+      sampling_ratio: 0
+    roi_mask_size:
+    - 9
+    - 9
+    - 9
+    roi_mask_feature_kwargs:
+      aligned: false
+      sampling_ratio: 0
+    roi_mask_gt_kwargs:
+      aligned: false
+      sampling_ratio: 0
+  roi_classifier_kwargs:
+    num_convs: 3
+    norm_channels_per_group: 16
+    norm_affine: true
+    add_norm: true
+    reduction: sum
+    loss_fp32: true
+  roi_regressor_kwargs:
+    num_convs: 3
+    norm_channels_per_group: 16
+    norm_affine: true
+    add_norm: true
+    reduction: sum
+    loss_fp32: true
+  roi_head_kwargs:
+    ema_loss_kwargs:
+      beta: 0.7
+      bias_correction_steps: 5000
+  roi_masker_kwargs:
+    num_convs: 3
+    norm_channels_per_group: 16
+    norm_affine: true
+    add_norm: true
+  roi_matcher_kwargs:
+    low_threshold: 0.2
+    high_threshold: 0.3
+    allow_low_quality_matches: false
+  roi_sampler_kwargs:
+    batch_size_per_image: 32
+    positive_fraction: 0.125
+  roi_module_kwargs:
+    gt_to_proposals: true
+  roi_box_post_kwargs:
+    nms_thresh: 0.6
+    remove_small_boxes: 1
+  roi_mask_post_kwargs: {}
+module: RetinaUNet2SMV002
+plan: ${planner}_3d
+planner: D3V002
+task: Task959_DWI_B_low_and_DWI_B_high_and_ADC_cropped_masked
+data:
+  task: Task959_DWI_B_low_and_DWI_B_high_and_ADC_cropped_masked
+  name: Task959_DWI_B_low_and_DWI_B_high_and_ADC_cropped_masked
+  dim: 3
+  test_labels: true
+  labels:
+    '0': Lesion
+  modalities:
+    '0': MRI
+    '1': MRI
+    '2': MRI
+  annotation_style: seg

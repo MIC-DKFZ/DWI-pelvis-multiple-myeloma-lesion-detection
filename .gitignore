@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.venv/
+# Never commit patient-identifiable data or split files
+splits.json
+*.nii
+*.nii.gz
+*_boxes.pkl
+# Figure outputs
+Figure4_pairwise_heatmaps.png
+Figure4_pairwise_heatmaps.pdf

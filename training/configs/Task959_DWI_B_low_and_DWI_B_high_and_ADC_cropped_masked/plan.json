@@ -1,0 +1,256 @@
+{
+    "mode": "3d",
+    "target_spacing": [
+        6.0,
+        1.7969000339508057,
+        1.7969000339508057
+    ],
+    "normalization_schemes": {
+        "0": "MRI",
+        "1": "MRI",
+        "2": "MRI"
+    },
+    "use_mask_for_norm": {
+        "0": false,
+        "1": false,
+        "2": false
+    },
+    "anisotropy_threshold": 3,
+    "resample_anisotropy_threshold": 3,
+    "target_spacing_percentile": 50,
+    "dim": 3,
+    "num_modalities": 3,
+    "all_classes": [
+        0
+    ],
+    "num_classes": 1,
+    "transpose_forward": [
+        0,
+        1,
+        2
+    ],
+    "transpose_backward": [
+        0,
+        1,
+        2
+    ],
+    "planner_id": "D3V002",
+    "network_dim": 3,
+    "dataloader_kwargs": {},
+    "data_identifier": "D3V001_3d",
+    "postprocessing": {},
+    "patch_size": [
+        40,
+        80,
+        80
+    ],
+    "batch_size": 4,
+    "architecture": {
+        "arch_name": "RetinaUNetHNMV002",
+        "max_channels": 320,
+        "start_channels": 32,
+        "fpn_channels": 128,
+        "head_channels": 128,
+        "classifier_classes": 1,
+        "seg_classes": 1,
+        "in_channels": 3,
+        "dim": 3,
+        "class_weight": [
+            0.5,
+            0.0
+        ],
+        "conv_kernels": [
+            [
+                1,
+                3,
+                3
+            ],
+            [
+                3,
+                3,
+                3
+            ],
+            [
+                3,
+                3,
+                3
+            ],
+            [
+                3,
+                3,
+                3
+            ],
+            [
+                3,
+                3,
+                3
+            ]
+        ],
+        "strides": [
+            [
+                1,
+                2,
+                2
+            ],
+            [
+                2,
+                2,
+                2
+            ],
+            [
+                2,
+                2,
+                2
+            ],
+            [
+                2,
+                2,
+                2
+            ]
+        ],
+        "decoder_levels": [
+            1,
+            2,
+            3,
+            4
+        ],
+        "est_instances_patch": {
+            "min": 1,
+            "max": 20,
+            "mean": 5,
+            "median": 3,
+            "perc95": 17
+        },
+        "instances_img": {
+            "min": 0,
+            "max": 21,
+            "mean": 2,
+            "median": 0,
+            "perc95": 15
+        }
+    },
+    "anchors": {
+        "width": [
+            [
+                2.0,
+                3.0,
+                4.0
+            ],
+            [
+                4.0,
+                6.0,
+                8.0
+            ],
+            [
+                8.0,
+                12.0,
+                16.0
+            ],
+            [
+                16.0,
+                24.0,
+                32.0
+            ]
+        ],
+        "height": [
+            [
+                5.0,
+                6.0,
+                8.0
+            ],
+            [
+                10.0,
+                12.0,
+                16.0
+            ],
+            [
+                20.0,
+                24.0,
+                32.0
+            ],
+            [
+                40.0,
+                48.0,
+                64.0
+            ]
+        ],
+        "depth": [
+            [
+                5.0,
+                7.0,
+                4.0
+            ],
+            [
+                10.0,
+                14.0,
+                8.0
+            ],
+            [
+                20.0,
+                28.0,
+                16.0
+            ],
+            [
+                40.0,
+                56.0,
+                32.0
+            ]
+        ],
+        "stride": 1
+    },
+    "target_spacing_transposed": [
+        6.0,
+        1.7969000339508057,
+        1.7969000339508057
+    ],
+    "median_shape_transposed": [
+        35.0,
+        82.0,
+        78.43368987540377
+    ],
+    "do_dummy_2D_data_aug": false,
+    "lowres_identifiers": [],
+    "dataset_properties": {
+        "dim": 3,
+        "modalities": {
+            "0": "MRI",
+            "1": "MRI",
+            "2": "MRI"
+        },
+        "class_dct": {
+            "0": "Lesion"
+        },
+        "num_instances": {
+            "0": 606
+        },
+        "intensity_properties": {
+            "0": {
+                "median": 188.0,
+                "mean": 205.2995147705078,
+                "std": 111.93710327148438,
+                "min": 7.0,
+                "max": 741.0,
+                "percentile_99_5": 572.0799999999981,
+                "percentile_00_5": 31.48
+            },
+            "1": {
+                "median": 95.0,
+                "mean": 102.73981475830078,
+                "std": 52.47920227050781,
+                "min": 9.0,
+                "max": 423.0,
+                "percentile_99_5": 298.5199999999995,
+                "percentile_00_5": 21.0
+            },
+            "2": {
+                "median": 812.0,
+                "mean": 860.5352783203125,
+                "std": 351.80511474609375,
+                "min": 0.0,
+                "max": 2862.0,
+                "percentile_99_5": 2362.6799999999957,
+                "percentile_00_5": 26.280000000000005
+            }
+        }
+    }
+}

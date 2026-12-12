@@ -1,0 +1,6 @@
+# Runtime dependencies for the evaluation and figure scripts in this repo.
+# (The detector itself is nnDetection; see training/nndetection_requirements_*.txt
+#  for the exact training environment.)
+numpy>=1.23
+SimpleITK>=2.2
+matplotlib>=3.6
