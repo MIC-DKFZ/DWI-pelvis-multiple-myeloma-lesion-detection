@@ -1,5 +1,8 @@
 # Focal-lesion detection in multiple myeloma from whole-body DWI
 
+Copyright German Cancer Research Center (DKFZ) and contributors. Please make sure
+that your usage of this code is in compliance with [its license](LICENSE).
+
 Study-specific preprocessing, training configurations and evaluation code for the
 nnDetection-based detection of myeloma focal lesions (FL) across seven diffusion
 input configurations (b=50, b=800, ADC and their combinations).
