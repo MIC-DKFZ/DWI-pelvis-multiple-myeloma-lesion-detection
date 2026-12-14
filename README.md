@@ -155,4 +155,4 @@ available only under a data-use agreement through the study authors.
 
 ## License
 
-MIT — see [LICENSE](LICENSE). Set the copyright holder before publishing.
+MIT — see [LICENSE](LICENSE).
