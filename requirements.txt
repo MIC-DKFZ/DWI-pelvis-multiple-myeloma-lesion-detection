@@ -1,6 +1,7 @@
 # Runtime dependencies for the evaluation and figure scripts in this repo.
-# (The detector itself is nnDetection; see training/nndetection_requirements_*.txt
-#  for the exact training environment.)
+# (The detector itself is nnDetection; install it from
+#  https://github.com/MIC-DKFZ/nnDetection.)
 numpy>=1.23
 SimpleITK>=2.2
 matplotlib>=3.6
+statsmodels>=0.13   # Benjamini-Hochberg correction in evaluation/bootstrap.py

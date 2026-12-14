@@ -13,9 +13,6 @@ nnDetection wrote for that model:
 | `plan.json` | the dataset plan (target spacing, normalisation, patch size, fingerprint) |
 | `plan_inference.json` | the consolidated inference plan (model selection / ensembling, test-time settings) |
 
-Environment snapshots shared by all models:
-`nndetection_requirements_pip.txt`, `nndetection_requirements_conda.txt`.
-
 ## Configuration → input channels
 
 | Folder | Label | Channels |

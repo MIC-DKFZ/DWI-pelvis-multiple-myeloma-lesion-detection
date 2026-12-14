@@ -26,14 +26,14 @@ RNG = np.random.default_rng(42)
 CONFIGS = ["B50+B800", "B50+B800+ADC"]
 
 
-def per_patient_records(name):
+def per_patient_records(name, all_lesions=True):
     """For each patient, an array of (lesion_size_mm, detected) rows.
 
     All test cases of the task are used (both cohorts pooled), matching the
     reference masks on disk.
     """
     task, thr = cfg.TASKS[name]
-    labels = cfg.labels_dir(task)
+    labels = cfg.labels_dir(task, all_lesions)
     preds = cfg.predictions_dir(task)
     import glob
     cases = sorted(os.path.basename(f)[:-7]
@@ -68,11 +68,13 @@ def bootstrap_ci(patients, lo, hi):
     return np.percentile(boot, [2.5, 97.5])
 
 
-def main():
+def main(all_lesions=True):
+    gt = "all-lesions (unmasked) GT" if all_lesions else "VOI (masked) GT"
+    print(f"# ground truth: {gt}")
     bands = [("<= 15 mm", -1, SIZE_CUT_MM), ("> 15 mm", SIZE_CUT_MM, 1e9),
              ("all", -1, 1e9)]
     for name in CONFIGS:
-        patients = per_patient_records(name)
+        patients = per_patient_records(name, all_lesions)
         pooled = np.concatenate(patients)
         print(name)
         for label, lo, hi in bands:
@@ -85,4 +87,11 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    import argparse
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--all-lesions", dest="all_lesions", action="store_true", default=True,
+                   help="score against the unmasked 'all lesions' GT "
+                        "(labelsTs_all_lesions); this is the default")
+    p.add_argument("--masked", dest="all_lesions", action="store_false",
+                   help="score against the masked VOI GT (labelsTs) instead")
+    main(all_lesions=p.parse_args().all_lesions)

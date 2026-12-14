@@ -13,9 +13,7 @@ import os
 
 # Root of the experiment tree. Override with: export DWI_PROJECT_ROOT=/your/path
 PROJECT_ROOT = os.environ.get(
-    "DWI_PROJECT_ROOT",
-    "/home/j115e/mnt/E132-Projekte/Projects/2022_MultipleMyeloma/experiments/"
-    "DWI_Detection_segmentation_feasibility",
+    "DWI_PROJECT_ROOT"
 )
 
 # Where the trained nnDetection models / consolidated predictions live.
@@ -44,14 +42,64 @@ TASKS = {
 ORDER = ["B50", "B800", "ADC", "B50+B800", "B50+ADC", "B800+ADC", "B50+B800+ADC"]
 
 
-def labels_dir(task):
-    """Directory with the test-set reference masks for a given task folder."""
-    return os.path.join(LABELS_ROOT, task, "raw_splitted", "labelsTs")
+def labels_dir(task, all_lesions=False):
+    """Directory with the test-set reference label maps for a given task folder.
+
+    ``all_lesions=False`` -> the marrow-masked VOI labels (``labelsTs``), the
+    in-scope ground truth behind Table 2 / ``test_results_None``.
+    ``all_lesions=True``  -> the cropped-but-unmasked "all lesions" labels
+    (``labelsTs_all_lesions``), which keep lesions outside the marrow VOI so the
+    evaluation can measure what the model actually detects (the same predictions
+    scored against the fuller ground truth). Generate them with
+    ``preprocessing/crop_mask.py --label-masking unmasked`` on the test cases.
+    """
+    sub = "labelsTs_all_lesions" if all_lesions else "labelsTs"
+    return os.path.join(LABELS_ROOT, task, "raw_splitted", sub)
 
 
 def predictions_dir(task):
     """Directory with the consolidated per-case box predictions (_boxes.pkl)."""
     return os.path.join(MODELS_ROOT, task, MODEL_ID, "consolidated", "test_predictions")
+
+
+def val_analysis_dir(task):
+    """Directory with the cross-validation (held-out fold) analysis for a task.
+
+    Contains ``count_csv/counts_<thr>.csv`` (patient_id, gt_count, pred_count)
+    and ``per_patient_metrics/tp_fp_fn_per_patient_<thr>.csv`` (patient_id, tp,
+    fp, fn) swept over confidence thresholds -- the input to the F2-optimal
+    threshold selection (see ``evaluation/thresholds.py``).
+    """
+    return os.path.join(MODELS_ROOT, task, MODEL_ID, "consolidated", "val_analysis")
+
+
+def nndet_results_iqr_json(task, cohort, all_lesions=False):
+    """Path to nnDetection's bootstrapped detection metrics (mAP + 95% CI).
+
+    nnDetection writes per-run metrics with its own 1,000-iteration,
+    patient-level bootstrap (``results_boxes_iqr_boot.json``), which is the
+    authoritative source for the mAP reported in Table 2.
+
+    ``cohort="all"`` uses the whole-test-set evaluation (``test_results_None``),
+    falling back to ``test_results_all_lesions`` for the one configuration
+    (B800+ADC) that was only evaluated under the all-lesion matching.
+    ``cohort in SUBSETS`` uses the per-cohort all-lesion evaluation. Returns
+    ``None`` when no evaluation exists for that configuration/cohort.
+    """
+    base = os.path.join(MODELS_ROOT, task, MODEL_ID, "consolidated")
+    if all_lesions:
+        # scored against the unmasked "all lesions" GT
+        candidates = (("test_results_all_lesions",) if cohort == "all"
+                      else (os.path.join("test_results_all_lesions", cohort),))
+    elif cohort == "all":
+        candidates = ("test_results_None", "test_results_all_lesions")
+    else:
+        candidates = (os.path.join("test_results_all_lesions", cohort),)
+    for sub in candidates:
+        path = os.path.join(base, sub, "results_boxes_iqr_boot.json")
+        if os.path.exists(path):
+            return path
+    return None
 
 
 def count_csv_glob(task, subset):

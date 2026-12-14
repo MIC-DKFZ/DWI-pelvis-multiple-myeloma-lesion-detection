@@ -25,10 +25,10 @@ N_BOOT = 1000
 RNG = np.random.default_rng(42)
 
 
-def per_patient_flags(name, subset):
+def per_patient_flags(name, subset, all_lesions=True):
     """Per patient: (n_missed_lesions, had_any_missed) for one config/cohort."""
     task, thr = cfg.TASKS[name]
-    labels = cfg.labels_dir(task)
+    labels = cfg.labels_dir(task, all_lesions)
     preds = cfg.predictions_dir(task)
     flags = []
     for case in case_ids(cfg.count_csv_glob(task, subset)):
@@ -41,13 +41,15 @@ def per_patient_flags(name, subset):
     return np.array(flags)
 
 
-def main():
+def main(all_lesions=True):
+    gt = "all-lesions (unmasked) GT" if all_lesions else "VOI (masked) GT"
+    print(f"# ground truth: {gt}")
     header = f"{'config':14s}  {'cohort':9s}  {'sensitivity':11s}  pts with >=1 missed [95% CI]"
     print(header)
     print("-" * len(header))
     for name in cfg.ORDER:
         for subset in cfg.SUBSETS:
-            f = per_patient_flags(name, subset)
+            f = per_patient_flags(name, subset, all_lesions)
             n_les = f[:, 0].sum()
             sens = f[:, 1].sum() / n_les if n_les else float("nan")
             missed = (f[:, 1] < f[:, 0]).astype(float)   # 1 if patient has any missed lesion
@@ -59,4 +61,11 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    import argparse
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--all-lesions", dest="all_lesions", action="store_true", default=True,
+                   help="score against the unmasked 'all lesions' GT "
+                        "(labelsTs_all_lesions); this is the default")
+    p.add_argument("--masked", dest="all_lesions", action="store_false",
+                   help="score against the masked VOI GT (labelsTs) instead")
+    main(all_lesions=p.parse_args().all_lesions)

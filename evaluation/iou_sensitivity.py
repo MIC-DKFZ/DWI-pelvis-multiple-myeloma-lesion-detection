@@ -34,10 +34,10 @@ def all_cases(task):
     return sorted(ids)
 
 
-def per_patient_counts(name, iou_thr):
+def per_patient_counts(name, iou_thr, all_lesions=True):
     """Per patient (tp_gt, fn, tp_pred, fp) at a given IoU threshold."""
     task, thr = cfg.TASKS[name]
-    labels = cfg.labels_dir(task)
+    labels = cfg.labels_dir(task, all_lesions)
     preds = cfg.predictions_dir(task)
     out = []
     for case in all_cases(task):
@@ -57,11 +57,13 @@ def metrics(sample):
     return sens, prec, f1
 
 
-def main():
+def main(all_lesions=True):
+    gt = "all-lesions (unmasked) GT" if all_lesions else "VOI (masked) GT"
+    print(f"# ground truth: {gt}")
     for name in CONFIGS:
         print(name)
         for iou_thr in IOUS:
-            counts = per_patient_counts(name, iou_thr)
+            counts = per_patient_counts(name, iou_thr, all_lesions)
             point = metrics(counts)
             boot = np.array([metrics([counts[i] for i in
                                       RNG.integers(0, len(counts), len(counts))])
@@ -76,4 +78,11 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    import argparse
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--all-lesions", dest="all_lesions", action="store_true", default=True,
+                   help="score against the unmasked 'all lesions' GT "
+                        "(labelsTs_all_lesions); this is the default")
+    p.add_argument("--masked", dest="all_lesions", action="store_false",
+                   help="score against the masked VOI GT (labelsTs) instead")
+    main(all_lesions=p.parse_args().all_lesions)
